@@ -1,0 +1,18 @@
+# Kogent runs OpenEMR the way its team does: from the development compose file.
+stack:
+  compose: docker/development-easy-light/docker-compose.yml
+  app: openemr
+  services: [mysql, openemr]
+  workdir: /var/www/localhost/htdocs/openemr
+  readyMinutes: 6
+  commands:
+    test:
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit -c phpunit-isolated.xml
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite unit
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite services
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite validators
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite controllers
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite common
+preview:
+  service: openemr
+  port: 80
