@@ -15,7 +15,7 @@ stack:
       - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite common
   checks:
     runner: phpunit
-    command: php -d xdebug.mode=off -d memory_limit=-1 -d display_errors=0 vendor/bin/phpunit -c phpunit.xml
+    command: php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit -c phpunit.xml
 preview:
   service: openemr
   port: 80
