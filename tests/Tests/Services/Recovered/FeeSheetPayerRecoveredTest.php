@@ -4,9 +4,8 @@
  * Recovered behaviour: the payer a fee sheet writes on a visit's new billing rows.
  *
  * Characterization tests. They pin what the code does today, not what it should
- * do: FeeSheet takes the payer of the patient's primary policy with the newest
- * effective date, whatever the visit date (upstream PR #16554 says that is a bug).
- * Each test names the recovered requirement it pins.
+ * do. Each test names the recovered requirement it pins. R1 (which policy gives
+ * the payer) was changed by its product owner, so its pin was retired.
  *
  * @package   OpenEMR
  * @link      https://www.open-emr.org
@@ -108,20 +107,6 @@ final class FeeSheetPayerRecoveredTest extends TestCase
             'INSERT INTO `form_encounter` (`date`, `pid`, `encounter`, `provider_id`) VALUES (?, ?, ?, 1)',
             [$date . ' 09:00:00', $this->pid, self::ENCOUNTER]
         );
-    }
-
-    /**
-     * Pins fee-sheet:payer-on-new-billing-rows R1 (flagged: today's behaviour, maybe wrong).
-     */
-    public function testPayerIsTheNewestPrimaryPolicyWhateverTheVisitDate(): void
-    {
-        $this->addPolicy('primary', '101', '2026-01-01', '2026-06-30');
-        $this->addPolicy('primary', '202', '2026-07-01', null);
-        $this->addVisit('2026-05-15');
-
-        $fs = new FeeSheet($this->pid, self::ENCOUNTER);
-
-        self::assertSame('202', (string) $fs->payer_id);
     }
 
     /**
