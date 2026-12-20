@@ -39,19 +39,13 @@ class UserRepository implements UserRepositoryInterface, IdentityProviderInterfa
     }
 
     /**
-     * @param $userrole
-     * @param $username
-     * @param $password
-     * @param $email
-     * @param $grantType
-     * @param ClientEntityInterface $clientEntity
      * @return false|UserEntity
      * @throws OAuthServerException
      */
     public function getCustomUserEntityByUserCredentials(
         $userrole,
         $username,
-        $password,
+        #[\SensitiveParameter] $password,
         $email,
         $grantType,
         ClientEntityInterface $clientEntity
@@ -69,7 +63,7 @@ class UserRepository implements UserRepositoryInterface, IdentityProviderInterfa
 
     public function getUserEntityByUserCredentials(
         $username,
-        $password,
+        #[\SensitiveParameter] $password,
         $grantType,
         ClientEntityInterface $clientEntity
     ) {
@@ -79,14 +73,10 @@ class UserRepository implements UserRepositoryInterface, IdentityProviderInterfa
 
     /**
      * Gets the user account by password.
-     * @param UserEntity $user
-     * @param $userrole
-     * @param $username
-     * @param $password
-     * @param $email
+     *
      * @throws OAuthServerException
      */
-    protected function getAccountByPassword(UserEntity $user, $userrole, $username, $password, $email = ''): bool
+    protected function getAccountByPassword(UserEntity $user, $userrole, $username, #[\SensitiveParameter] $password, $email = ''): bool
     {
         if (($userrole == UuidUserAccount::USER_ROLE_USERS) && ((OEGlobalsBag::getInstance()->get('oauth_password_grant') == 1) || (OEGlobalsBag::getInstance()->get('oauth_password_grant') == 3))) {
             $auth = new AuthUtils('api');
@@ -207,7 +197,6 @@ class UserRepository implements UserRepositoryInterface, IdentityProviderInterfa
     }
 
     /**
-     * @param string|null $identifier
      * @throws OAuthServerException if the fhir base URL is not a proper URL, see site_addr_oath if this is thrown
      */
     private function createUserEntity(?string $identifier = null): UserEntity

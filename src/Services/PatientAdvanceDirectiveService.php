@@ -97,15 +97,10 @@ class PatientAdvanceDirectiveService extends BaseService
     }
 
     public function getAdvancedDirectiveCodes() : array {
-        $codes = array_map(static fn($codeMap): string => FhirCodeSystemConstants::LOINC . "|" . $codeMap['code'], self::LOINC_CODES);
-        return $codes;
+        return array_map(static fn($codeMap): string => FhirCodeSystemConstants::LOINC . "|" . $codeMap['code'], self::LOINC_CODES);
 
     }
 
-    /**
-     * @param $openEMRSearchParameters
-     * @param $isAndCondition
-     */
     public function search($openEMRSearchParameters, $isAndCondition = true): ProcessingResult
     {
         $openEMRSearchParameters['deleted'] = new TokenSearchField('deleted', [new TokenSearchValue("0")]);
