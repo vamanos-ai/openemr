@@ -4,7 +4,7 @@ stack:
   app: openemr
   services: [mysql, openemr]
   workdir: /var/www/localhost/htdocs/openemr
-  readyMinutes: 6
+  readyMinutes: 12
   commands:
     test:
       - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit -c phpunit-isolated.xml
