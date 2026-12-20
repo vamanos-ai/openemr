@@ -69,7 +69,7 @@ services:
       EASY_DEV_MODE: "yes"
       EASY_DEV_MODE_NEW: "yes"
       DEVELOPER_TOOLS: "yes"
-      XDEBUG_ON: 1
+      XDEBUG_ON: 0  # kogent: the E2B stack sandbox cannot reach cdn.alpinelinux.org, so the boot-time xdebug install loops
       XDEBUG_PROFILER_ON: 0
       # setting xdebug client host for cases where xdebug.discover_client_host fails
       XDEBUG_CLIENT_HOST: host.docker.internal
