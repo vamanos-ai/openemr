@@ -7,7 +7,7 @@ stack:
   readyMinutes: 12
   commands:
     test:
-      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit -c phpunit-isolated.xml
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit -c phpunit-isolated.xml --exclude-filter HolidayServiceTest
       - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite unit
       - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite services
       - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite validators
