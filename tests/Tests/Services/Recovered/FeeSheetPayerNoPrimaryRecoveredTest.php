@@ -3,9 +3,9 @@
 /**
  * Recovered behaviour: the payer a fee sheet writes on a visit's new billing rows.
  *
- * Characterization tests. They pin what the code does today, not what it should
- * do. Each test names the recovered requirement it pins. R1 (which policy gives
- * the payer) was changed by its product owner, so its pin was retired.
+ * Characterization test. It pins what the code does today, not what it should
+ * do. One test per file, so a pin names one class and one method.
+ * Pins fee-sheet:payer-on-new-billing-rows R2 (no primary policy, no payer).
  *
  * @package   OpenEMR
  * @link      https://www.open-emr.org
@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 require_once __DIR__ . '/../../../../library/patient.inc.php';
 require_once __DIR__ . '/../../../../library/FeeSheet.class.php';
 
-final class FeeSheetPayerRecoveredTest extends TestCase
+final class FeeSheetPayerNoPrimaryRecoveredTest extends TestCase
 {
     // Not a real encounter, so the test owns its rows.
     private const ENCOUNTER = 987661;
@@ -74,21 +74,7 @@ final class FeeSheetPayerRecoveredTest extends TestCase
             "DELETE FROM `insurance_data` WHERE `pid` = ? AND `plan_name` = 'test-fixture'",
             [$this->pid]
         );
-        QueryUtils::sqlStatementThrowException('DELETE FROM `billing` WHERE `pid` = ? AND `encounter` = ?', [$this->pid, self::ENCOUNTER]);
         QueryUtils::sqlStatementThrowException('DELETE FROM `form_encounter` WHERE `pid` = ? AND `encounter` = ?', [$this->pid, self::ENCOUNTER]);
-        QueryUtils::sqlStatementThrowException("DELETE FROM `codes` WHERE `code_text` = 'test-fixture'");
-    }
-
-    /**
-     * A fresh install has no CPT4 codes (they are licensed), so the test adds the one it saves.
-     */
-    private function addCode(string $code): void
-    {
-        global $code_types;
-        QueryUtils::sqlInsert(
-            "INSERT INTO `codes` (`code_text`, `code`, `code_type`, `active`) VALUES ('test-fixture', ?, ?, 1)",
-            [$code, $code_types['CPT4']['id']]
-        );
     }
 
     private function addPolicy(string $type, string $provider, string $start, ?string $end): void
@@ -120,27 +106,5 @@ final class FeeSheetPayerRecoveredTest extends TestCase
         $fs = new FeeSheet($this->pid, self::ENCOUNTER);
 
         self::assertNull($fs->payer_id);
-    }
-
-    /**
-     * Pins fee-sheet:payer-on-new-billing-rows R3.
-     */
-    public function testANewBillingRowGetsTheFeeSheetPayer(): void
-    {
-        $this->addPolicy('primary', '101', '2026-01-01', null);
-        $this->addVisit('2026-05-15');
-        $this->addCode('99214');
-        $fs = new FeeSheet($this->pid, self::ENCOUNTER);
-
-        $bill = [['code_type' => 'CPT4', 'code' => '99214', 'auth' => '1', 'units' => '1', 'price' => '100.00', 'justify' => '']];
-        $prod = [];
-        $fs->save($bill, $prod);
-
-        $payer = QueryUtils::fetchSingleValue(
-            'SELECT `payer_id` FROM `billing` WHERE `pid` = ? AND `encounter` = ? AND `activity` = 1',
-            'payer_id',
-            [$this->pid, self::ENCOUNTER]
-        );
-        self::assertSame('101', (string) $payer);
     }
 }

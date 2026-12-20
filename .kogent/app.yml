@@ -7,12 +7,13 @@ stack:
   readyMinutes: 12
   commands:
     test:
-      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit -c phpunit-isolated.xml
-      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite unit
-      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite services
-      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite validators
-      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite controllers
-      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite common
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit -c phpunit-isolated.xml --log-junit "$KOGENT_JUNIT"
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite unit --log-junit "$KOGENT_JUNIT"
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite services --log-junit "$KOGENT_JUNIT"
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite validators --log-junit "$KOGENT_JUNIT"
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite controllers --log-junit "$KOGENT_JUNIT"
+      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite common --log-junit "$KOGENT_JUNIT"
+  results: junit
   checks:
     runner: phpunit
     command: php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit -c phpunit.xml
