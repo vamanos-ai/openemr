@@ -6,6 +6,7 @@
 #   e2e: more tests are skipped than pass
 #   api: takes longer than 5 min
 #   webui: takes longer than 5 min
+#   common: setup refused it
 #   redis-sentinel: no test passed
 #   certification: 5 of 7 tests fail
 #   email: more tests are skipped than pass
@@ -27,7 +28,6 @@ stack:
       - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite 'services' --log-junit "$KOGENT_JUNIT"
       - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite 'validators' --log-junit "$KOGENT_JUNIT"
       - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite 'controllers' --log-junit "$KOGENT_JUNIT"
-      - php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit --testsuite 'common' --log-junit "$KOGENT_JUNIT"
   checks:
     runner: phpunit
     command: php -d xdebug.mode=off -d memory_limit=-1 vendor/bin/phpunit -c phpunit.xml
