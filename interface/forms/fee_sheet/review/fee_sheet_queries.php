@@ -302,7 +302,7 @@ function common_diagnoses($limit = 10): array
  */
 function fee_sheet_items($pid, $encounter, &$diagnoses, &$procedures): void
 {
-    $param = [$encounter];
+    $param = [$pid, $encounter];
     $sql = <<<'SQL'
     SELECT
         code,
@@ -319,7 +319,8 @@ function fee_sheet_items($pid, $encounter, &$diagnoses, &$procedures): void
     FROM billing,
         code_types AS ct
     WHERE
-        encounter = ?
+        billing.pid = ?
+        AND encounter = ?
         AND billing.activity > 0
         AND ct.ct_key = billing.code_type
     ORDER BY id
