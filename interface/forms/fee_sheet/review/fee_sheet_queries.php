@@ -81,8 +81,14 @@ function update_issues($pid, $encounter, $diags): void
         $diagnosis_key = $diags->code_type . ":" . $diags->code;
         $list_id = null;
         if ($diags->db_id != null) {
-            // If we got a the id for the problem passed in, then use it.
-            $list_id = $diags->db_id;
+            // Use the named problem only when it belongs to this patient.
+            $ownerCheck = sqlQuery(
+                "SELECT `id` FROM `lists` WHERE `id` = ? AND `pid` = ?",
+                [$diags->db_id, $pid]
+            );
+            if (!empty($ownerCheck)) {
+                $list_id = $diags->db_id;
+            }
         } else {
             // If not, then search the database for it.
             $lists_params[$idx_diagnosis] = '%' . $diagnosis_key . '%';
