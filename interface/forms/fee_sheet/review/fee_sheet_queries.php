@@ -251,8 +251,8 @@ function issue_diagnoses($pid, $encounter): array
             $code_type = $diagnosis[0];
             $new_info = new CodeInfo($code, $code_type, $title, $res['selected'] != 0);
 
-            // ensure that a diagnostic element is allowed to be created from a problem element
-            if ($new_info->allowed_to_create_diagnosis_from_problem != "TRUE") {
+            // A problem with no code is always offered; a known non-diagnosis code type is skipped.
+            if ($code_type !== '' && $new_info->allowed_to_create_diagnosis_from_problem !== "TRUE") {
                 continue;
             }
 
@@ -391,7 +391,7 @@ function update_justify($pid, $enc, $diags, $billing_id): void
     }
 
     $sqlUpdate = " UPDATE billing SET justify=? "
-              . " WHERE id=?";
-    $params = [$justify,$billing_id];
+              . " WHERE id=? AND pid=? AND encounter=?";
+    $params = [$justify, $billing_id, $pid, $enc];
     sqlStatement($sqlUpdate, $params);
 }
