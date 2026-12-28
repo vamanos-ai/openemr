@@ -1,22 +1,16 @@
 <?php
 
 /**
- * Recovered behaviour: saving a justification changes the line named, whatever patient and visit are sent.
- *
- * Characterization test. It pins what the code does today, not what it should
- * do. One test per file, so a pin names one class and one method.
- * Pins fee-sheet:justify-procedure-diagnoses R10 (the save finds the line by its number alone).
+ * AC-10: Given procedure line 99213 on visit 987419 for a patient, when update_justify
+ * runs for that line with patient 0 and visit 987499 (wrong patient and visit),
+ * then the line's justification is not changed.
  *
  * @package   OpenEMR
  * @link      https://www.open-emr.org
- * @author    Kogent feature recovery
- * @copyright Copyright (c) 2026 Kogent
  * @license   https://github.com/openemr/openemr/blob/master/LICENSE GNU General Public License 3
  */
 
 declare(strict_types=1);
-
-namespace OpenEMR\Tests\Services\Recovered;
 
 use OpenEMR\Common\Database\QueryUtils;
 use OpenEMR\Common\Session\SessionWrapperFactory;
@@ -24,12 +18,12 @@ use OpenEMR\Forms\FeeSheet\Review\CodeInfo;
 use OpenEMR\Tests\Fixtures\FixtureManager;
 use PHPUnit\Framework\TestCase;
 
-require_once __DIR__ . '/../../../../interface/forms/fee_sheet/review/fee_sheet_queries.php';
+require_once __DIR__ . '/../interface/forms/fee_sheet/review/fee_sheet_queries.php';
 
-final class FsReviewJustifyByLineAloneTest extends TestCase
+final class Kogent_OPENEMR_DEMO_16_AC_10Test extends TestCase
 {
-    // Not real encounters, so the test owns their rows.
-    private const ENCOUNTERS = [987419];
+    // Encounter ID not used by any other test.
+    private const ENCOUNTER = 987419;
 
     private FixtureManager $fixtureManager;
     private int $pid;
@@ -63,17 +57,13 @@ final class FsReviewJustifyByLineAloneTest extends TestCase
 
     private function cleanUp(): void
     {
-        $in = implode(',', array_fill(0, count(self::ENCOUNTERS), '?'));
-        QueryUtils::sqlStatementThrowException("DELETE FROM `billing` WHERE `encounter` IN ($in)", self::ENCOUNTERS);
         QueryUtils::sqlStatementThrowException(
-            "DELETE FROM `form_encounter` WHERE `pid` = ? AND `encounter` IN ($in)",
-            array_merge([$this->pid], self::ENCOUNTERS)
+            "DELETE FROM `billing` WHERE `encounter` = ?",
+            [self::ENCOUNTER]
         );
     }
 
     /**
-     * A billing line on a visit, as the fee sheet stores it; $row overrides the defaults.
-     *
      * @param array<string, string|int|null> $row
      */
     private function addLine(int $encounter, array $row): int
@@ -94,15 +84,21 @@ final class FsReviewJustifyByLineAloneTest extends TestCase
     }
 
     /**
-     * Pins fee-sheet:justify-procedure-diagnoses R10.
+     * When update_justify is called with a patient and visit that do not match the
+     * billing line's own patient and visit, the justify field must remain unchanged.
      */
-    public function testSavingChangesTheLineWhateverPatientAndVisitAreSent(): void
+    public function testJustifyNotChangedWithWrongPatientAndVisit(): void
     {
-        $line = $this->addLine(987419, ['code_type' => 'CPT4', 'code' => '99213']);
+        $line = $this->addLine(self::ENCOUNTER, ['code_type' => 'CPT4', 'code' => '99213', 'justify' => '']);
 
+        // Wrong patient (0) and wrong visit (987499) — the line lives on pid=$this->pid / enc=987419.
         update_justify(0, 987499, [new CodeInfo('ZZ3.01', 'ICD10', 'Test first')], $line);
 
-        $justify = QueryUtils::fetchSingleValue('SELECT `justify` FROM `billing` WHERE `id` = ?', 'justify', [$line]);
-        self::assertSame('ICD10|ZZ3.01:', $justify);
+        $justify = QueryUtils::fetchSingleValue(
+            'SELECT `justify` FROM `billing` WHERE `id` = ?',
+            'justify',
+            [$line]
+        );
+        self::assertSame('', $justify, 'justify must not change when the wrong patient and visit are supplied');
     }
 }
